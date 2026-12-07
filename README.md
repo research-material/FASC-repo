@@ -1,6 +1,6 @@
 #This Simulations Runs Under: Flux Accelerated Super Cascade (FASC) Program 
 <a href="https://research-material.github.io/FASC-repo/index.html" target="_blank">
-  <img src="https://shields.io" alt="BBN-Simulator">
+  <img src="https://shields.io/badge/BBN-Simulator-green" alt="BBN-Simulator">
 </a>
 
 
