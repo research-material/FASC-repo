@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FASC · 3D dive and nucleosynthesis timeline</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#f6f7fb;--fg:#14171f;--card:#fff;--mut:#5b6475;--bd:#d9dde7;--acc:#2f6fed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e14;--fg:#e6e9f2;--card:#131824;--mut:#8f9ab0;--bd:#262d3d;--acc:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#0b0e14;--fg:#e6e9f2;--card:#131824;--mut:#8f9ab0;--bd:#262d3d;--acc:#6ea0ff}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:14px 16px 0}h1{font-size:19px;margin:0}header p{margin:2px 0 10px;color:var(--mut);font-size:12.5px}
+nav{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 13px;border-radius:20px;cursor:pointer;font-size:13px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{padding:0 16px 24px;max-width:1100px;margin:auto}.pg{display:none}.pg.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 300px;gap:12px}@media(max-width:820px){.row{grid-template-columns:1fr}}
+canvas{width:100%;display:block;border-radius:8px}#c3{height:460px;background:radial-gradient(circle,#10162a,#05070d);border-radius:10px;overflow:hidden}
+label{display:block;font-size:12.5px;color:var(--mut);margin-top:8px}input[type=range]{width:100%}select,.btn{width:100%;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);margin-top:4px}
+.btn{cursor:pointer;background:var(--acc);color:#fff;border:0}
+.eq{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:8px;overflow-x:auto;white-space:pre}
+.big{font-size:22px;font-weight:600}.k{color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>⚛ Flux Accelerated Super Cascade</h1><p>Collaborative program for the study and high-performance simulation of high-energy particles.</p></header>
+<nav><button class="on" data-p="0">1 · Atom → Nucleus</button><button data-p="1">2 · Reheating forces</button><button data-p="2">3 · Nucleosynthesis era</button></nav>
+<main>
+<section class="pg on" id="p0"><div class="row"><div class="card"><div id="c3"></div><div id="stage" class="big" style="margin-top:8px"></div><div class="k" id="scl"></div></div>
+<div class="card"><label>Zoom depth <input type="range" id="zz" min="0" max="1" step="0.001" value="0"></label>
+<button class="btn" id="auto">▶ Auto-dive</button>
+<label>Nucleus <select id="nsel"><option value="1,1">Deuterium ²H (Z=1, N=1)</option><option value="2,2" selected>Helium-4 (Z=2, N=2)</option><option value="3,4">Lithium-7 (Z=3, N=4)</option><option value="4,3">Beryllium-7 (Z=4, N=3)</option></select></label>
+<div class="eq" id="nin"></div>
+<div class="eq">Coulomb barrier  E_C ≈ 1.44·Z₁Z₂ / R   [MeV·fm]
+Penetration      P ∝ exp(−2πη)
+η = Z₁Z₂ α √(μc² / 2E)
+Drag to rotate the view.</div></div></div></section>
+
+<section class="pg" id="p1"><div class="row"><div class="card"><canvas id="pa" width="760" height="260"></canvas><canvas id="pb" width="760" height="290" style="margin-top:8px"></canvas></div>
+<div class="card"><label>Throat depth  log₁₀(r_IR/R) = <b id="lv"></b><input type="range" id="lr" min="-4" max="-2.4" step="0.01" value="-3.11"></label>
+<div class="eq">ξ = (R / r_IR)^¼
+f_nth = g ξ⁴ / (g* + g ξ⁴),  g = 16
+ρ_glue = g (π²/30) T⁴ ξ⁴
+H / H₀ = √(1 + (g/g*) ξ⁴)
+n_tail / n_th = f_nth / ξ</div><div class="eq" id="r2"></div>
+<div class="k" style="margin-top:8px">Blue: thermal bath at T. Orange: tail at ξT. Dashed: Gamow window exp(−√(E_G/E)).</div></div></div></section>
+
+<section class="pg" id="p2"><div class="row"><div class="card"><canvas id="qa" width="760" height="290"></canvas>
+<div id="dots" style="margin-top:8px"><canvas id="qd" width="760" height="110"></canvas></div><div class="k" id="tt"></div></div>
+<div class="card"><label>Deviation parameter ξ = <b id="xv"></b><input type="range" id="xi" min="1" max="10" step="0.1" value="6"></label>
+<button class="btn" id="pl">▶ Run expansion</button>
+<div class="eq">Xn′ = −λ·Xn + λ e^(−Q/T)(1−Xn) − Xn/τn
+λ = q T⁵ (1 + α f_nth),   α = 0.31
+T(t) = 1.32 MeV / √(t·B),  B = H/H₀
+Yp ≈ 2·Xn(t at T = 0.07 MeV)</div><div class="eq" id="r3"></div>
+<canvas id="qg" width="300" height="150" style="margin-top:8px"></canvas></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),css=()=>getComputedStyle(document.documentElement);
+const np={lin:(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1)),trapz:(y,x)=>y.reduce((s,v,i)=>i?s+(v+y[i-1])*(x[i]-x[i-1])/2:0,0),
+ interp:(x,xs,ys)=>{x=Math.min(Math.max(x,xs[0]),xs[xs.length-1]);let i=xs.findIndex(v=>v>=x);if(i<1)return ys[0];const u=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]*(1-u)+ys[i]*u}};
+let page=0;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{page=+b.dataset.p;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.pg').forEach((s,i)=>s.classList.toggle('on',i==page));rs3()});
+/* ---------- PAGE 1 : Three.js ---------- */
+const host=$('c3'),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});host.appendChild(ren.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,0.02,800);
+sc.add(new THREE.AmbientLight(0xffffff,.7));const pl=new THREE.PointLight(0xffffff,1.3);pl.position.set(30,40,50);sc.add(pl);
+let nuc,els=[],nuk=[],yaw=.6,pit=.25,zoom=0,auto=false,p0=new THREE.Vector3(),ang=0;
+const BE={'1,1':'B/A = 1.11 MeV','2,2':'B/A = 7.07 MeV','3,4':'B/A = 5.61 MeV','4,3':'B/A = 5.37 MeV'};
+function rs3(){const w=host.clientWidth,h=host.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rs3);rs3();
+function build(){const [Z,N]=$('nsel').value.split(',').map(Number),A=Z+N;
+ if(nuc)sc.remove(nuc);els.forEach(e=>sc.remove(e.m));els=[];nuk=[];nuc=new THREE.Group();const Rn=1.7*Math.cbrt(A);
+ for(let i=0;i<A;i++){const k=(i+.5)/A,ph=Math.acos(1-2*k),th=2.39996*i,r=A>1?Rn*Math.cbrt(k):0,g=new THREE.Group();
+  g.position.set(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:i<Z?0xe5534b:0x9aa3b5,transparent:true,opacity:.32,roughness:.3})));
+  const q=[0xff4d4d,0x4dff7a,0x4d8dff].map(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshBasicMaterial({color:c}));g.add(m);return m});
+  const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([0,1,2].map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:0xffd23f}));g.add(ln);
+  nuk.push({g,q,ln,ph:Math.random()*6});nuc.add(g)}
+ sc.add(nuc);p0.copy(nuk[0].g.position);
+ const sh=new THREE.Mesh(new THREE.SphereGeometry(40,24,16),new THREE.MeshBasicMaterial({color:0x4f8ef7,transparent:true,opacity:.05,wireframe:true}));sh.visible=true;els.push({m:sh,sh:1});sc.add(sh);
+ for(let i=0;i<Z;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),new THREE.MeshBasicMaterial({color:0x7fd1ff}));sc.add(m);els.push({m,r:30+7*i,w:1.6/Math.pow(1+i,.5),i,t:i*2.1})}
+ $('nin').textContent=`A = ${A}   Z = ${Z}   N = ${N}\n${BE[$('nsel').value]}\nstrong force: short range (~1 fm)\nelectrons: ${Z}  |  quarks: ${3*A}`}
+$('nsel').onchange=build;build();$('zz').oninput=e=>{zoom=+e.target.value;auto=false};$('auto').onclick=()=>{auto=!auto;if(auto&&zoom>=1)zoom=0};
+let drag=0,lx,ly;host.onpointerdown=e=>{drag=1;lx=e.clientX;ly=e.clientY};addEventListener('pointerup',()=>drag=0);
+addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lx)*.008;pit=Math.max(-1.4,Math.min(1.4,pit+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY}});
+function f1(){ang+=.03;if(auto){zoom=Math.min(1,zoom+.0012);$('zz').value=zoom;if(zoom>=1)auto=false}
+ els.forEach(e=>{if(e.r){e.t+=.03*e.w;e.m.position.set(e.r*Math.cos(e.t),e.r*Math.sin(e.t)*Math.sin(.5+e.i),e.r*Math.sin(e.t)*Math.cos(.5+e.i))}});
+ nuk.forEach(n=>{n.ph+=.05;const P=n.q.map((m,i)=>{const a=n.ph+i*2.094;m.position.set(.5*Math.cos(a),.5*Math.sin(a)*Math.cos(n.ph*.3),.5*Math.sin(a)*Math.sin(n.ph*.3)+.08*Math.sin(n.ph*3+i));return m.position});
+  n.ln.geometry.setFromPoints(P.map(v=>v.clone().add(new THREE.Vector3((Math.random()-.5)*.08,(Math.random()-.5)*.08,0))))});
+ const D=140*Math.pow(.0157,zoom),s=Math.max(0,Math.min(1,(zoom-.55)/.4)),t=p0.clone().multiplyScalar(s*s*(3-2*s));
+ cam.position.set(t.x+D*Math.sin(yaw)*Math.cos(pit),t.y+D*Math.sin(pit),t.z+D*Math.cos(yaw)*Math.cos(pit));cam.lookAt(t);ren.render(sc,cam);
+ $('stage').textContent=zoom<.3?'Atom — electron cloud':zoom<.62?'Nucleus — bound nucleons':'Nucleon — quarks and gluon flux';
+ $('scl').textContent='characteristic length ~ 10^'+(-10-5*zoom).toFixed(1)+' m (schematic scale)'}
+/* ---------- PAGE 2 : reheating tail ---------- */
+const T0=0.1,EG=0.987,pa=$('pa').getContext('2d'),pb=$('pb').getContext('2d');let parts=[],xi=6,fn=0.999;
+const sv=T=>{const E=np.lin(1e-4,40*T,500);return np.trapz(E.map(e=>Math.exp(-e/T-Math.sqrt(EG/e))),E)*Math.pow(T,-1.5)};
+const gn=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)};
+const pdf=(E,T)=>2/Math.sqrt(Math.PI)*Math.sqrt(E)*Math.pow(T,-1.5)*Math.exp(-E/T);
+function upd2(){const lr=+$('lr').value;xi=Math.pow(10,-lr/4);$('lv').textContent=lr.toFixed(2)+'  →  ξ = '+xi.toFixed(2);
+ fn=16*xi**4/(106.75+16*xi**4);const r=fn/xi,pt=r/(1+r),N=520;parts=[];
+ for(let i=0;i<N;i++){const tl=Math.random()<pt,T=tl?xi*T0:T0,a=gn(),b=gn(),c=gn();parts.push({x:Math.random()*760,y:Math.random()*260,vx:a*Math.sqrt(T/T0)*1.6,vy:b*Math.sqrt(T/T0)*1.6,E:(a*a+b*b+c*c)*T/2,t:tl})}
+ const s0=sv(T0),r1=sv(T0*(1+xi)/2)/s0,r2=sv(xi*T0)/s0;
+ $('r2').textContent=`ξ = ${xi.toFixed(2)}\nf_nth = ${fn.toFixed(4)}\nρ_glue/ρ_rad = ${(16*xi**4/106.75).toFixed(1)}\nH/H₀ = ${Math.sqrt(1+16*xi**4/106.75).toFixed(2)}\nA_QCD·T³ = ${(fn/(4*xi**4)).toExponential(2)}\nn_tail/n_th = ${r.toFixed(4)}\n⟨σv⟩tτ/⟨σv⟩tt = ${r1.toFixed(2)}\n⟨σv⟩ττ/⟨σv⟩tt = ${r2.toFixed(2)}\nc1 = 2·r1/ξ = ${(2*r1/xi).toFixed(3)}\nc2 = r2/ξ² = ${(r2/xi/xi).toFixed(3)}`}
+$('lr').oninput=upd2;upd2();
+function f2(){const c=css(),W=760,H=260;pa.clearRect(0,0,W,H);pa.fillStyle=c.getPropertyValue('--bg');pa.fillRect(0,0,W,H);
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;pa.fillStyle=p.t?'#f59e42':'#4f8ef7';pa.beginPath();pa.arc(p.x,p.y,p.t?3.2:2,0,6.3);pa.fill()});
+ const w=760,h=290,m=36,Em=T0*(3+2.2*xi),nb=50,bw=Em/nb,cnt=new Array(nb).fill(0);parts.forEach(p=>{const i=Math.floor(p.E/bw);if(i<nb)cnt[i]++});
+ pb.clearRect(0,0,w,h);pb.fillStyle=css().getPropertyValue('--fg');pb.font='12px system-ui';pb.fillText('log counts per energy bin  vs  E [MeV]',m,14);
+ const Y=v=>h-m-(Math.log10(Math.max(v,.3))+.52)/3.3*(h-m-22),X=e=>m+e/Em*(w-m-8),pt=(fn/xi)/(1+fn/xi);
+ cnt.forEach((v,i)=>{if(v){pb.fillStyle='rgba(79,142,247,.55)';pb.fillRect(X(i*bw),Y(v),(w-m-8)/nb-1,h-m-Y(v))}});
+ const crv=(fun,col,d)=>{pb.beginPath();pb.strokeStyle=col;pb.setLineDash(d||[]);pb.lineWidth=2;for(let i=1;i<=200;i++){const e=Em*i/200,y=Y(fun(e));i==1?pb.moveTo(X(e),y):pb.lineTo(X(e),y)}pb.stroke();pb.setLineDash([])};
+ crv(e=>520*(1-pt)*pdf(e,T0)*bw,'#4f8ef7');crv(e=>520*pt*pdf(e,xi*T0)*bw,'#f59e42');crv(e=>.3+3000*Math.exp(-Math.sqrt(EG/e)),'#9aa3b5',[5,4]);
+ pb.fillStyle=css().getPropertyValue('--mut');[0,.25,.5,.75,1].forEach(f=>pb.fillText((f*Em).toFixed(2),X(f*Em)-10,h-12));[1,10,100].forEach(v=>pb.fillText(v,6,Y(v)+4))}
+/* ---------- PAGE 3 : nucleosynthesis ---------- */
+const qa=$('qa').getContext('2d'),qd=$('qd').getContext('2d'),qg=$('qg').getContext('2d'),XS=[4,5,6,7,8,9,10];
+const TAB={Yp:[.2466,.2460,.2455,.2451,.2448,.2445,.2443],D:[2.53,2.52,2.50,2.48,2.47,2.46,2.45],Li:[4.1,2.7,1.9,1.4,1.1,.9,.7]};
+let sim=null,tc=1,run=false;
+function sim3(){const x=+$('xi').value;$('xv').textContent=x.toFixed(1);const f=x>1?16*x**4/(106.75+16*x**4):0,al=x>1?.31:0,B=Math.sqrt(1+16*x**4/106.75),q=.6,Q=1.293,tau=880;
+ let X=.5,t=.01,out=[],tb=null,Yb=null;const n=3000,dl=Math.log(1e4/.01)/n;
+ for(let i=0;i<n;i++){const dt=t*(Math.exp(dl)-1),T=1.32/Math.sqrt(t*B),lam=q*T**5*(1+al*f),e=Math.exp(-Q/T);X=(X+dt*lam*e)/(1+dt*(lam*(1+e)+1/tau));t+=dt;out.push([t,X,T]);if(tb===null&&T<.07){tb=t;Yb=2*X}}
+ sim={out,tb,Yb,x,B};
+ const yp=np.interp(x,XS,TAB.Yp),dh=np.interp(x,XS,TAB.D),li=np.interp(x,XS,TAB.Li);
+ $('r3').textContent=`B = H/H₀ = ${B.toFixed(2)}\nneutron-fraction model:\n  t(T=0.07 MeV) = ${tb.toFixed(1)} s\n  Yp(toy) = ${Yb.toFixed(4)}\ntabulated model abundances:\n  Yp = ${yp.toFixed(4)}\n  D/H = ${dh.toFixed(2)}e-5\n  7Li/H = ${li.toFixed(2)}e-10`;gau(yp,dh,li)}
+function gau(yp,dh,li){const c=css(),w=300,h=150;qg.clearRect(0,0,w,h);qg.font='11px system-ui';
+ [['Yp',yp,.2449,.0010],['D/H',dh,2.53,.03],['7Li/H',li,1.6,.3]].forEach(([nm,v,o,s],i)=>{const y=28+i*42,z=Math.max(-5,Math.min(5,(v-o)/s));qg.fillStyle=c.getPropertyValue('--mut');qg.fillText(nm+'   (pred − obs)/σ_obs = '+((v-o)/s).toFixed(1),6,y-12);
+  qg.fillStyle='rgba(63,185,80,.25)';qg.fillRect(150-30,y-4,60,12);qg.fillStyle=c.getPropertyValue('--bd');qg.fillRect(10,y,280,4);qg.fillStyle=Math.abs(z)<1?'#3fb950':'#f59e42';qg.beginPath();qg.arc(150+z*28,y+2,6,0,6.3);qg.fill()})}
+$('xi').oninput=sim3;$('pl').onclick=()=>{run=!run;if(run&&tc>=1e3)tc=.05};sim3();
+function f3(){if(run){tc*=1.012;if(tc>=1e3){tc=1e3;run=false}}const c=css(),w=760,h=290,m=40,o=sim.out;qa.clearRect(0,0,w,h);qa.font='12px system-ui';
+ const X=t=>m+(Math.log10(t)+2)/6*(w-m-10),Y=v=>h-28-v*(h-50);qa.strokeStyle=c.getPropertyValue('--bd');qa.lineWidth=1;[0,.1,.2,.3,.4,.5].forEach(v=>{qa.beginPath();qa.moveTo(m,Y(v));qa.lineTo(w-10,Y(v));qa.stroke()});
+ qa.fillStyle=c.getPropertyValue('--mut');[0,.1,.2,.3,.4,.5].forEach(v=>qa.fillText(v,8,Y(v)+4));[-2,-1,0,1,2,3,4].forEach(e=>qa.fillText('10^'+e,X(Math.pow(10,e))-12,h-10));qa.fillText('Xn(t)  —  time [s]',m,14);
+ qa.strokeStyle='#f59e42';qa.lineWidth=2.4;qa.beginPath();o.forEach((p,i)=>i?qa.lineTo(X(p[0]),Y(p[1])):qa.moveTo(X(p[0]),Y(p[1])));qa.stroke();
+ qa.setLineDash([5,4]);qa.strokeStyle='#9aa3b5';qa.beginPath();qa.moveTo(X(sim.tb),20);qa.lineTo(X(sim.tb),h-28);qa.stroke();qa.setLineDash([]);qa.fillStyle='#9aa3b5';qa.fillText('deuterium bottleneck',X(sim.tb)+4,32);
+ qa.strokeStyle=c.getPropertyValue('--acc');qa.beginPath();qa.moveTo(X(tc),20);qa.lineTo(X(tc),h-28);qa.stroke();
+ const k=o.findIndex(p=>p[0]>=tc),cur=o[Math.max(0,k)],after=tc>=sim.tb,N=300;qd.clearRect(0,0,760,110);const nn=Math.round(cur[1]*N),nhe=Math.round(sim.Yb*N);
+ for(let i=0;i<N;i++){const cx=14+(i%50)*14.8,cy=14+Math.floor(i/50)*15;qd.fillStyle=after&&i<nhe?'#3fb950':i<nn?'#9aa3b5':'#e5534b';qd.beginPath();qd.arc(cx,cy,5,0,6.3);qd.fill()}
+ $('tt').textContent=`t = ${tc.toFixed(2)} s   T = ${cur[2].toFixed(3)} MeV   Xn = ${cur[1].toFixed(3)}   ● protons  ● neutrons  ● helium-4 (after bottleneck)`}
+(function loop(){requestAnimationFrame(loop);page==0?f1():page==1?f2():f3()})();
+</script></body></html>

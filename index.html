@@ -1,0 +1,3 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FASC</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<header><a href="index.html">⚛ Flux Accelerated Super Cascade</a></header><main><h1>Flux Accelerated Super Cascade</h1><p>Collaborative program for the study and high-performance simulation of high-energy particles. Author: Ahmed Ali.</p><div class="grid" id="g"></div><p>3D atom-to-nucleus dive: <a href="dive.html">dive.html</a></p></main>
+<script src="assets/fasc.js"></script><script>document.getElementById('g').innerHTML=FASC.keys.map(k=>`<a class="card" href="${k.replace('_','')}.html"><b>${FASC.P[k].t}</b><br>${FASC.P[k].d}</a>`).join('')</script></body></html>
