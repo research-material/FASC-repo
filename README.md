@@ -1,7 +1,6 @@
 #This Simulations Runs Under: Flux Accelerated Super Cascade (FASC) Program 
-<a href="[https://researchmaterial.github.io/FASC-repo](https://research-material.github.io/FASC-repo/index.html)" target="_blank">
-  <img src="https://shields.io/badge/BBN-Simulator-green" alt="BBN-Simulator">
-</a>
+[![BBN Simulator](https://shields.io)](https://github.io)
+
 
 
 **A collaborative program in high energy particle physics for the study and high-performance simulation of high-energy particles.**
